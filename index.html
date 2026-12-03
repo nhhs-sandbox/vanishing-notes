@@ -760,7 +760,7 @@ let SCENES = [
 ];
 
 let DEDUCE = [
-  {prompt:"Part 1: If Ah Pad is erased at 8:00 am, which of Mark's work will be lost (or out of date)?",
+  {prompt:"Part 1: If Ah Pad is erased at the service centre, which of Mark's work will be lost (or out of date)?",
    options:["Only the history essay","The maths notebooks, this week's whiteboard photos and the group video","Nothing. Mark's iCloud is on","The science notes"], answer:1,
    ok:"Yes! Maths (Goodnotes' second switch was off), this week's photos (Low Power Mode paused uploads) and the video (On My iPad). And with iCloud Backup off, there's no backup to restore them from. Science notes, worksheets and the essay are safe.",
    no:"Look at the stamps. Memory 2 (no iCloud Backup), Memory 4 (maths), Memory 6 (this week's photos) and Memory 7 (the video). Science, worksheets and the essay are safe in iCloud."},
@@ -773,7 +773,7 @@ let DEDUCE = [
 let VERDICT = [
   {who:"kai", text:"Case solved! Mark was signed in and <b>saved</b> everything, and he <b>thought</b> it was synced. But iCloud Backup was off, and he only <b>checked</b> the worksheets and the essay."},
   {who:"xn", mood:"panic", text:"So my maths notebooks, this week's whiteboard photos AND the group video are only on Ah Pad?! Chelsea is going to kill me!"},
-  {who:"tan", text:"This time it's a week of photos and a term of maths. Leave it, and next time it could be <b>Sec 1 to Sec 4</b>. There's still time. Turn on <b>Back Up This iPad</b> and tap Back Up Now. Turn on Goodnotes' second switch, take Ah Pad out of Low Power Mode on Wi-Fi, and move the video to iCloud Drive. Then <b>check</b>."},
+  {who:"tan", text:"This time it's a week of photos and a term of maths. Leave it, and next time it could be <b>Sec 1 to Sec 4</b>. There's still time before you leave. Turn on <b>Back Up This iPad</b> and tap Back Up Now. Turn on Goodnotes' second switch, take Ah Pad out of Low Power Mode on Wi-Fi, and move the video to iCloud Drive. Then <b>check</b>."},
   {who:"ap", mood:"cheer", text:"We made it! Everything's in iCloud now. Kai, it's <b>your</b> turn: start with iCloud Backup, then set up each app you use on your own iPad!"}
 ];
 
@@ -927,17 +927,17 @@ const app = document.getElementById("app");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pct = () => Math.round(S.done.length / SCENES.length * 100);
 
-const LIMIT = 20*60*1000; // 20 real minutes: 7:40 am to 8:00 am
+const LIMIT = 20*60*1000; // 20 real minutes: 1:40 pm to 2:00 pm (end of school)
 const RUNNING = ["board","sceneIntro","question","reveal","deduce"];
 function msLeft(){ if(!S.startAt) return LIMIT; const end = S.solvedAt || Date.now(); return Math.max(0, LIMIT - (end - S.startAt)); }
-function storyTime(ms){ const el = LIMIT - ms; const m = 40 + Math.floor(el/60000); return m >= 60 ? "08:00" : "07:" + String(m).padStart(2,"0"); }
+function storyTime(ms){ const el = LIMIT - ms; const m = 40 + Math.floor(el/60000); return m >= 60 ? "2:00" : "1:" + String(m).padStart(2,"0"); }
 function mmss(ms){ const t = Math.ceil(ms/1000); return Math.floor(t/60) + ":" + String(t%60).padStart(2,"0"); }
 function clockText(){
-  if(S.view==="timeup") return {t:"08:00", left:"Time's up", cls:""};
+  if(S.view==="timeup") return {t:"2:00", left:"Time's up", cls:""};
   const ms = msLeft();
   if(["verdict","lab","check","end"].includes(S.view)) return {t:storyTime(ms), left:"Case closed", cls:"calm"};
-  if(!S.startAt) return {t:"07:40", left:"Erase in 20 mins", cls:"calm"};
-  return {t:storyTime(ms), left:"Erase in " + mmss(ms), cls: ms <= 5*60000 ? "urgent" : ""};
+  if(!S.startAt) return {t:"1:40", left:"Leave in 20 mins", cls:"calm"};
+  return {t:storyTime(ms), left:"Leave in " + mmss(ms), cls: ms <= 5*60000 ? "urgent" : ""};
 }
 function tick(){
   if(!S.startAt || S.solvedAt || !RUNNING.includes(S.view)) return;
@@ -948,8 +948,8 @@ function tick(){
 setInterval(tick, 1000);
 function vTimeUp(){
   return `${topBar()}
-  ${stage({who:"ap", mood:"glitch", text:"It's 8:00 am... the courier is here... erasing... Did Mark's notes make it to iCloud? Nobody checked!"}, "ERASED")}
-  <div class="card"><h2 style="margin-top:0">Time's up!</h2><p>Ah Pad went for repair before anyone found out which notes were backed up. Anything that was only on the iPad is gone.</p>
+  ${stage({who:"ap", mood:"glitch", text:"It's 2:00 pm... school's out... time to go to the service centre... Did Mark's notes make it to iCloud? Nobody checked!"}, "TIME'S UP")}
+  <div class="card"><h2 style="margin-top:0">Time's up!</h2><p>Mark had to leave for the service centre before anyone found out which notes were backed up. If the repair erases Ah Pad, anything that was only on the iPad is gone.</p>
   <p class="muted">You get a fresh 20 minutes. Your name stays, but the case starts again from Memory 1. Tip: read each memory carefully but keep moving.</p>
   <div class="row"><button class="btn" data-act="timeRetry">Try the case again</button></div></div>`;
 }
@@ -974,12 +974,12 @@ function dots(n, i){ return `<div class="dots" aria-hidden="true">${Array.from({
 /* ---------- Views ---------- */
 let INTRO = [
   {who:"xn", mood:"panic", text:"Kai! I dropped Ah Pad on the stairs! The screen is <b>cracked</b>!"},
-  {who:"ap", mood:"sad", text:"Ow... Hi again, it's me, <b>Ah Pad</b>. I'm going away for repair, and the repair centre will <b>erase everything on me</b>."},
-  {who:"tan", text:"The courier comes at <b>8:00 am</b>. Anything saved <b>only on Ah Pad</b> will be lost. Anything safely in Mark's <b>school iCloud</b> will come back after the repair."},
+  {who:"ap", mood:"sad", text:"Ow... Hi again, it's me, <b>Ah Pad</b>. Good news: only my glass cracked. I still <b>switch on</b>, and my screen still <b>responds to touch</b>. Bad news: I need a repair, and a repair can <b>erase everything on me</b>."},
+  {who:"tan", text:"Mark, after school you'll take Ah Pad to the <b>authorised service centre</b> yourself, like every student does. Go with a <b>parent or another adult</b> if you can. School ends at <b>2:00 pm</b>. They may erase or replace the iPad, so anything saved <b>only on Ah Pad</b> could be lost. Anything safely in your <b>school iCloud</b> comes back."},
   {who:"tan", text:"I've seen it happen. A Sec 4 student lost <b>four years of notes</b>, Sec 1 to Sec 4, one month before the O-Levels. They <i>thought</i> it was all backed up. It wasn't."},
   {who:"xn", mood:"worried", text:"F-four years?! Relax, I'm sure everything's backed up! ...I think. Probably?"},
   {who:"kai", text:"“I think” isn't good enough! Ah Pad has <b>7 memories</b> from last week. For each one, I'll find out: is it <b>safe in iCloud</b>, or <b>only on this iPad</b>?"},
-  {who:"ap", mood:"cheer", text:"Let's find out before 8:00! <b>Save → Sync → Check!</b>"}
+  {who:"ap", mood:"cheer", text:"I still work, so we can still <b>check</b>! Let's find out before school ends at 2:00. <b>Save → Sync → Check!</b>"}
 ];
 
 function vIntro(){
@@ -994,7 +994,7 @@ function vIntro(){
 function nameParts(){ const i = S.name.indexOf(" "); return i < 0 ? {cls:S.name, full:""} : {cls:S.name.slice(0,i), full:S.name.slice(i+1)}; }
 function vSignin(err){
   return `${topBar()}
-  ${stage({who:"kai", text:`Before we start, sign in with your own name the way you would for an online lesson: <b>[Class] [Name]</b>. You'll be playing as ${P().name}, Digital Defender. The clock starts at <b>7:40 am</b> when you open the case file. You have <b>20 minutes</b> before the courier comes!`})}
+  ${stage({who:"kai", text:`Before we start, sign in with your own name the way you would for an online lesson: <b>[Class] [Name]</b>. You'll be playing as ${P().name}, Digital Defender. The clock starts at <b>1:40 pm</b> when you open the case file. You have <b>20 minutes</b> before school ends and Mark leaves for the service centre!`})}
   <form class="card" id="signin" novalidate>
     <div class="field-row">
       <div class="field"><label for="dclass">Class</label>
@@ -1018,7 +1018,7 @@ let BOARD_LINES = [
   "Oh no, the maths notebooks were never in iCloud! Two switches, and one was off.",
   "The worksheets and the essay are safe, and Mark checked them properly!",
   "This week's whiteboard photos never uploaded... One more memory!",
-  "The group video is only on me! All 7 memories checked. Now, what will be lost at 8:00?"
+  "The group video is only on me! All 7 memories checked. Now, what could be lost at the service centre?"
 ];
 function vBoard(){
   const next = S.done.length;
@@ -1034,7 +1034,7 @@ function vBoard(){
       ${right}</${tag}>`;
   }).join("");
   const evis = S.done.map(i=>eviCard(SCENES[i])).join("");
-  const line = next===0 ? (S.restarts ? "Let's try again from Memory 1. The clock is back at 7:40. Read carefully, but keep moving!" : `${P().name}, here is everything Mark worked on last week. Let's check each one: safe in iCloud, or only on me?`) : BOARD_LINES[next];
+  const line = next===0 ? (S.restarts ? "Let's try again from Memory 1. The clock is back at 1:40. Read carefully, but keep moving!" : `${P().name}, here is everything Mark worked on last week. Let's check each one: safe in iCloud, or only on me?`) : BOARD_LINES[next];
   const lastV = next ? SCENES[S.done[next-1]].v : "safe";
   const mood = allDone ? "surprised" : lastV!=="safe" ? "worried" : "happy";
   return `${topBar()}
@@ -1245,7 +1245,7 @@ function vEnd(){
       <dt>Played as</dt><dd>${P().name} ${P().cn}, Digital Defender</dd>
       <dt>Rank</dt><dd>${rank(S.score)}</dd>
       <dt>Score</dt><dd>${S.score} / ${TOTAL} correct on first try</dd>
-      <dt>Solved at</dt><dd>${S.startAt ? storyTime(msLeft()) + " am, with " + mmss(msLeft()) + " to spare" : "-"}</dd>
+      <dt>Solved at</dt><dd>${S.startAt ? storyTime(msLeft()) + " pm, with " + mmss(msLeft()) + " to spare" : "-"}</dd>
       <dt>Backup set up</dt><dd>${esc(apps)} ✓ · 3 checks passed ✓</dd>
       <dt>Restarts</dt><dd>${S.restarts}</dd>
       <dt>Closed</dt><dd>${when}</dd>
@@ -1269,7 +1269,7 @@ function applyPersona(){
 }
 function vPersona(){
   return `${topBar()}
-  <div class="hero"><span class="tag">Case file #105 · Nan Hua High School · WizHub <em>Confidential</em></span><span class="mono ep">An Ah Pad mystery · Case 3</span><h1>The Case of the <span>Vanishing Notes</span></h1><p class="muted">Ah Pad is going for repair, and he'll be erased. Years of notes could vanish in one go. Find out which of Mark's notes are really backed up, then set up and check the backup on your own iPad. About 25 minutes.</p></div>
+  <div class="hero"><span class="tag">Case file #105 · Nan Hua High School · WizHub <em>Confidential</em></span><span class="mono ep">An Ah Pad mystery · Case 3</span><h1>The Case of the <span>Vanishing Notes</span></h1><p class="muted">Ah Pad's screen is cracked, and the repair could erase him. Luckily he still works, so there's time to check. Years of notes could vanish in one go. Find out which of Mark's notes are really backed up, then set up and check the backup on your own iPad. About 25 minutes.</p></div>
   <section><h2>Choose your character</h2><p class="muted">You're a <b>Digital Defender</b> on duty at WizHub again. Keep your own iPad nearby: you'll need it at the end.</p>
   <div class="personas">${["boy","girl"].map(k=>{ const p = PERSONAS[k]; return `<button class="persona ${S.persona===k?"sel":""}" data-act="pickPersona" data-k="${k}" aria-pressed="${S.persona===k}">
       <img src="${p.img}" alt="${p.name}, Nan Hua High School mascot">
